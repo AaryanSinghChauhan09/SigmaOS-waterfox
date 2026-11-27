@@ -1,0 +1,6 @@
+[component]
+name = "SigmaOS-waterfox"
+description = "Waterfox hardened profile manager in Rust"
+category = "browser"
+license = "GPL-3.0-or-later"
+language = "rust"
