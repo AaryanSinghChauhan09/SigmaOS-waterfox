@@ -122,6 +122,18 @@ impl WaterfoxProfileManager {
         self.profiles.get(name).ok_or_else(|| WaterfoxError::ProfileNotFound(name.to_string()))
     }
 
+    /// All profiles in name order.
+    pub fn profiles(&self) -> impl Iterator<Item = &WaterfoxProfile> {
+        self.profiles.values()
+    }
+
+    /// Mutable access to a profile by name.
+    pub fn get_profile_mut(&mut self, name: &str) -> Result<&mut WaterfoxProfile, WaterfoxError> {
+        self.profiles
+            .get_mut(name)
+            .ok_or_else(|| WaterfoxError::ProfileNotFound(name.to_string()))
+    }
+
     pub fn render_profiles_ini(&self) -> String {
         let mut out = String::from("[General]\nStartWithLastProfile=1\nVersion=2\n\n");
         for (idx, profile) in self.profiles.values().enumerate() {
