@@ -12,6 +12,21 @@ cargo test
 
 GPL-3.0-or-later
 
+
+## Commands
+
+```sh
+usage: sigmaos-waterfox <command> [args]
+commands:
+  list                                     list profiles
+  add <name> <path> <privacy>             add profile (standard|enhanced|strict)
+  pref <profile> <key> <value>            set a preference
+  prefs <profile>                         render user.js
+  ini                                      render profiles.ini
+```
+
+Run `sigmaos-waterfox --help` (or with no arguments) for usage.
+
 ## See Also
 
 Related SigmaOS **browser** repositories:
