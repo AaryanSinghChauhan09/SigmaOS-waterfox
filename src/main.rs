@@ -13,7 +13,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".local/state");
             p
         });
@@ -43,7 +45,9 @@ fn parse_privacy(s: &str) -> Result<PrivacyMode, String> {
         "standard" => Ok(PrivacyMode::Standard),
         "enhanced" => Ok(PrivacyMode::Enhanced),
         "strict" => Ok(PrivacyMode::Strict),
-        other => Err(format!("invalid privacy mode '{other}' (standard|enhanced|strict)")),
+        other => Err(format!(
+            "invalid privacy mode '{other}' (standard|enhanced|strict)"
+        )),
     }
 }
 
@@ -80,7 +84,12 @@ fn main() {
         match args[0].as_str() {
             "list" => {
                 for p in mgr.profiles() {
-                    println!("{} [{}] {}", if p.is_default { "*" } else { " " }, format!("{:?}", p.privacy_mode), p.name);
+                    println!(
+                        "{} [{}] {}",
+                        if p.is_default { "*" } else { " " },
+                        format!("{:?}", p.privacy_mode),
+                        p.name
+                    );
                 }
             }
             "add" => {
@@ -88,7 +97,8 @@ fn main() {
                     return Err("usage: sigmaos-waterfox add <name> <path> <privacy>".into());
                 }
                 let privacy = parse_privacy(&args[3])?;
-                let p = WaterfoxProfile::new(&args[1], &args[2], privacy).map_err(|e| e.to_string())?;
+                let p =
+                    WaterfoxProfile::new(&args[1], &args[2], privacy).map_err(|e| e.to_string())?;
                 mgr.add_profile(p).map_err(|e| e.to_string())?;
                 save(&mgr)?;
                 println!("added profile '{}'", args[1]);
@@ -109,7 +119,12 @@ fn main() {
                 if args.len() != 2 {
                     return Err("usage: sigmaos-waterfox prefs <profile>".into());
                 }
-                print!("{}", mgr.get_profile(&args[1]).map_err(|e| e.to_string())?.render_user_js());
+                print!(
+                    "{}",
+                    mgr.get_profile(&args[1])
+                        .map_err(|e| e.to_string())?
+                        .render_user_js()
+                );
             }
             "ini" => print!("{}", mgr.render_profiles_ini()),
             other => return Err(format!("unknown command: {other}")),

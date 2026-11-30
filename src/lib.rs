@@ -53,7 +53,11 @@ pub struct WaterfoxProfile {
 }
 
 impl WaterfoxProfile {
-    pub fn new(name: impl Into<String>, path: impl Into<String>, privacy: PrivacyMode) -> Result<Self, WaterfoxError> {
+    pub fn new(
+        name: impl Into<String>,
+        path: impl Into<String>,
+        privacy: PrivacyMode,
+    ) -> Result<Self, WaterfoxError> {
         let name = name.into();
         if name.trim().is_empty() {
             return Err(WaterfoxError::EmptyProfileName);
@@ -63,14 +67,32 @@ impl WaterfoxProfile {
         match privacy {
             PrivacyMode::Standard => {}
             PrivacyMode::Enhanced => {
-                prefs.insert("privacy.trackingprotection.enabled".to_string(), PrefValue::Bool(true));
-                prefs.insert("toolkit.telemetry.enabled".to_string(), PrefValue::Bool(false));
+                prefs.insert(
+                    "privacy.trackingprotection.enabled".to_string(),
+                    PrefValue::Bool(true),
+                );
+                prefs.insert(
+                    "toolkit.telemetry.enabled".to_string(),
+                    PrefValue::Bool(false),
+                );
             }
             PrivacyMode::Strict => {
-                prefs.insert("privacy.trackingprotection.enabled".to_string(), PrefValue::Bool(true));
-                prefs.insert("privacy.trackingprotection.pbmode.enabled".to_string(), PrefValue::Bool(true));
-                prefs.insert("toolkit.telemetry.enabled".to_string(), PrefValue::Bool(false));
-                prefs.insert("privacy.resistFingerprinting".to_string(), PrefValue::Bool(true));
+                prefs.insert(
+                    "privacy.trackingprotection.enabled".to_string(),
+                    PrefValue::Bool(true),
+                );
+                prefs.insert(
+                    "privacy.trackingprotection.pbmode.enabled".to_string(),
+                    PrefValue::Bool(true),
+                );
+                prefs.insert(
+                    "toolkit.telemetry.enabled".to_string(),
+                    PrefValue::Bool(false),
+                );
+                prefs.insert(
+                    "privacy.resistFingerprinting".to_string(),
+                    PrefValue::Bool(true),
+                );
                 prefs.insert("webgl.disabled".to_string(), PrefValue::Bool(true));
             }
         }
@@ -83,7 +105,11 @@ impl WaterfoxProfile {
         })
     }
 
-    pub fn set_pref(&mut self, key: impl Into<String>, value: PrefValue) -> Result<(), WaterfoxError> {
+    pub fn set_pref(
+        &mut self,
+        key: impl Into<String>,
+        value: PrefValue,
+    ) -> Result<(), WaterfoxError> {
         let key = key.into();
         if key.trim().is_empty() {
             return Err(WaterfoxError::EmptyPrefKey);
@@ -108,7 +134,9 @@ pub struct WaterfoxProfileManager {
 }
 
 impl WaterfoxProfileManager {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn add_profile(&mut self, profile: WaterfoxProfile) -> Result<(), WaterfoxError> {
         if self.profiles.contains_key(&profile.name) {
@@ -119,7 +147,9 @@ impl WaterfoxProfileManager {
     }
 
     pub fn get_profile(&self, name: &str) -> Result<&WaterfoxProfile, WaterfoxError> {
-        self.profiles.get(name).ok_or_else(|| WaterfoxError::ProfileNotFound(name.to_string()))
+        self.profiles
+            .get(name)
+            .ok_or_else(|| WaterfoxError::ProfileNotFound(name.to_string()))
     }
 
     /// All profiles in name order.
@@ -171,20 +201,31 @@ mod tests {
     fn test_duplicate_profile_rejected_aaa() {
         // Arrange
         let mut mgr = WaterfoxProfileManager::new();
-        mgr.add_profile(WaterfoxProfile::new("default", "Profiles/default", PrivacyMode::Standard).unwrap()).unwrap();
+        mgr.add_profile(
+            WaterfoxProfile::new("default", "Profiles/default", PrivacyMode::Standard).unwrap(),
+        )
+        .unwrap();
 
         // Act
-        let result = mgr.add_profile(WaterfoxProfile::new("default", "Profiles/default2", PrivacyMode::Enhanced).unwrap());
+        let result = mgr.add_profile(
+            WaterfoxProfile::new("default", "Profiles/default2", PrivacyMode::Enhanced).unwrap(),
+        );
 
         // Assert
-        assert_eq!(result, Err(WaterfoxError::DuplicateProfile("default".to_string())));
+        assert_eq!(
+            result,
+            Err(WaterfoxError::DuplicateProfile("default".to_string()))
+        );
     }
 
     #[test]
     fn test_profiles_ini_contains_name_aaa() {
         // Arrange
         let mut mgr = WaterfoxProfileManager::new();
-        mgr.add_profile(WaterfoxProfile::new("work", "Profiles/work", PrivacyMode::Enhanced).unwrap()).unwrap();
+        mgr.add_profile(
+            WaterfoxProfile::new("work", "Profiles/work", PrivacyMode::Enhanced).unwrap(),
+        )
+        .unwrap();
 
         // Act
         let ini = mgr.render_profiles_ini();
@@ -212,13 +253,17 @@ mod tests {
         let result = mgr.get_profile("nonexistent");
 
         // Assert
-        assert_eq!(result, Err(WaterfoxError::ProfileNotFound("nonexistent".to_string())));
+        assert_eq!(
+            result,
+            Err(WaterfoxError::ProfileNotFound("nonexistent".to_string()))
+        );
     }
 
     #[test]
     fn test_empty_pref_key_rejected() {
         // Arrange
-        let mut profile = WaterfoxProfile::new("test", "Profiles/test", PrivacyMode::Standard).unwrap();
+        let mut profile =
+            WaterfoxProfile::new("test", "Profiles/test", PrivacyMode::Standard).unwrap();
 
         // Act
         let result = profile.set_pref("  ", PrefValue::Bool(true));
@@ -230,7 +275,8 @@ mod tests {
     #[test]
     fn test_standard_privacy_mode() {
         // Arrange / Act
-        let profile = WaterfoxProfile::new("standard", "Profiles/standard", PrivacyMode::Standard).unwrap();
+        let profile =
+            WaterfoxProfile::new("standard", "Profiles/standard", PrivacyMode::Standard).unwrap();
 
         // Assert
         assert_eq!(profile.privacy_mode, PrivacyMode::Standard);
@@ -240,32 +286,46 @@ mod tests {
     #[test]
     fn test_enhanced_privacy_mode() {
         // Arrange / Act
-        let profile = WaterfoxProfile::new("enhanced", "Profiles/enhanced", PrivacyMode::Enhanced).unwrap();
+        let profile =
+            WaterfoxProfile::new("enhanced", "Profiles/enhanced", PrivacyMode::Enhanced).unwrap();
 
         // Assert
         assert_eq!(profile.privacy_mode, PrivacyMode::Enhanced);
-        assert!(profile.user_prefs.contains_key("privacy.trackingprotection.enabled"));
+        assert!(profile
+            .user_prefs
+            .contains_key("privacy.trackingprotection.enabled"));
         assert!(profile.user_prefs.contains_key("toolkit.telemetry.enabled"));
     }
 
     #[test]
     fn test_strict_privacy_mode() {
         // Arrange / Act
-        let profile = WaterfoxProfile::new("strict", "Profiles/strict", PrivacyMode::Strict).unwrap();
+        let profile =
+            WaterfoxProfile::new("strict", "Profiles/strict", PrivacyMode::Strict).unwrap();
 
         // Assert
         assert_eq!(profile.privacy_mode, PrivacyMode::Strict);
-        assert!(profile.user_prefs.contains_key("privacy.resistFingerprinting"));
+        assert!(profile
+            .user_prefs
+            .contains_key("privacy.resistFingerprinting"));
         assert!(profile.user_prefs.contains_key("webgl.disabled"));
-        assert!(profile.user_prefs.contains_key("privacy.trackingprotection.pbmode.enabled"));
+        assert!(profile
+            .user_prefs
+            .contains_key("privacy.trackingprotection.pbmode.enabled"));
     }
 
     #[test]
     fn test_profiles_iterator() {
         // Arrange
         let mut mgr = WaterfoxProfileManager::new();
-        mgr.add_profile(WaterfoxProfile::new("profile1", "Profiles/1", PrivacyMode::Standard).unwrap()).unwrap();
-        mgr.add_profile(WaterfoxProfile::new("profile2", "Profiles/2", PrivacyMode::Enhanced).unwrap()).unwrap();
+        mgr.add_profile(
+            WaterfoxProfile::new("profile1", "Profiles/1", PrivacyMode::Standard).unwrap(),
+        )
+        .unwrap();
+        mgr.add_profile(
+            WaterfoxProfile::new("profile2", "Profiles/2", PrivacyMode::Enhanced).unwrap(),
+        )
+        .unwrap();
 
         // Act
         let count = mgr.profiles().count();
@@ -278,11 +338,16 @@ mod tests {
     fn test_get_profile_mut() {
         // Arrange
         let mut mgr = WaterfoxProfileManager::new();
-        mgr.add_profile(WaterfoxProfile::new("test", "Profiles/test", PrivacyMode::Standard).unwrap()).unwrap();
+        mgr.add_profile(
+            WaterfoxProfile::new("test", "Profiles/test", PrivacyMode::Standard).unwrap(),
+        )
+        .unwrap();
 
         // Act
         let profile = mgr.get_profile_mut("test").unwrap();
-        profile.set_pref("custom.pref", PrefValue::Bool(true)).unwrap();
+        profile
+            .set_pref("custom.pref", PrefValue::Bool(true))
+            .unwrap();
 
         // Assert
         assert!(profile.user_prefs.contains_key("custom.pref"));
@@ -292,7 +357,8 @@ mod tests {
     fn test_default_profile_flag() {
         // Arrange
         let mut mgr = WaterfoxProfileManager::new();
-        let mut profile = WaterfoxProfile::new("default", "Profiles/default", PrivacyMode::Standard).unwrap();
+        let mut profile =
+            WaterfoxProfile::new("default", "Profiles/default", PrivacyMode::Standard).unwrap();
         profile.is_default = true;
         mgr.add_profile(profile).unwrap();
 
@@ -308,6 +374,9 @@ mod tests {
         // Arrange / Act / Assert
         assert_eq!(PrefValue::Bool(true).to_js_literal(), "true");
         assert_eq!(PrefValue::Int(42).to_js_literal(), "42");
-        assert_eq!(PrefValue::Str("hello".to_string()).to_js_literal(), "\"hello\"");
+        assert_eq!(
+            PrefValue::Str("hello".to_string()).to_js_literal(),
+            "\"hello\""
+        );
     }
 }
