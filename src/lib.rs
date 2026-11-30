@@ -193,4 +193,121 @@ mod tests {
         assert!(ini.contains("Name=work"));
         assert!(ini.contains("Path=Profiles/work"));
     }
+
+    #[test]
+    fn test_empty_profile_name_rejected() {
+        // Arrange / Act
+        let result = WaterfoxProfile::new("  ", "Profiles/x", PrivacyMode::Standard);
+
+        // Assert
+        assert_eq!(result, Err(WaterfoxError::EmptyProfileName));
+    }
+
+    #[test]
+    fn test_profile_not_found() {
+        // Arrange
+        let mgr = WaterfoxProfileManager::new();
+
+        // Act
+        let result = mgr.get_profile("nonexistent");
+
+        // Assert
+        assert_eq!(result, Err(WaterfoxError::ProfileNotFound("nonexistent".to_string())));
+    }
+
+    #[test]
+    fn test_empty_pref_key_rejected() {
+        // Arrange
+        let mut profile = WaterfoxProfile::new("test", "Profiles/test", PrivacyMode::Standard).unwrap();
+
+        // Act
+        let result = profile.set_pref("  ", PrefValue::Bool(true));
+
+        // Assert
+        assert_eq!(result, Err(WaterfoxError::EmptyPrefKey));
+    }
+
+    #[test]
+    fn test_standard_privacy_mode() {
+        // Arrange / Act
+        let profile = WaterfoxProfile::new("standard", "Profiles/standard", PrivacyMode::Standard).unwrap();
+
+        // Assert
+        assert_eq!(profile.privacy_mode, PrivacyMode::Standard);
+        assert!(profile.user_prefs.is_empty());
+    }
+
+    #[test]
+    fn test_enhanced_privacy_mode() {
+        // Arrange / Act
+        let profile = WaterfoxProfile::new("enhanced", "Profiles/enhanced", PrivacyMode::Enhanced).unwrap();
+
+        // Assert
+        assert_eq!(profile.privacy_mode, PrivacyMode::Enhanced);
+        assert!(profile.user_prefs.contains_key("privacy.trackingprotection.enabled"));
+        assert!(profile.user_prefs.contains_key("toolkit.telemetry.enabled"));
+    }
+
+    #[test]
+    fn test_strict_privacy_mode() {
+        // Arrange / Act
+        let profile = WaterfoxProfile::new("strict", "Profiles/strict", PrivacyMode::Strict).unwrap();
+
+        // Assert
+        assert_eq!(profile.privacy_mode, PrivacyMode::Strict);
+        assert!(profile.user_prefs.contains_key("privacy.resistFingerprinting"));
+        assert!(profile.user_prefs.contains_key("webgl.disabled"));
+        assert!(profile.user_prefs.contains_key("privacy.trackingprotection.pbmode.enabled"));
+    }
+
+    #[test]
+    fn test_profiles_iterator() {
+        // Arrange
+        let mut mgr = WaterfoxProfileManager::new();
+        mgr.add_profile(WaterfoxProfile::new("profile1", "Profiles/1", PrivacyMode::Standard).unwrap()).unwrap();
+        mgr.add_profile(WaterfoxProfile::new("profile2", "Profiles/2", PrivacyMode::Enhanced).unwrap()).unwrap();
+
+        // Act
+        let count = mgr.profiles().count();
+
+        // Assert
+        assert_eq!(count, 2);
+    }
+
+    #[test]
+    fn test_get_profile_mut() {
+        // Arrange
+        let mut mgr = WaterfoxProfileManager::new();
+        mgr.add_profile(WaterfoxProfile::new("test", "Profiles/test", PrivacyMode::Standard).unwrap()).unwrap();
+
+        // Act
+        let profile = mgr.get_profile_mut("test").unwrap();
+        profile.set_pref("custom.pref", PrefValue::Bool(true)).unwrap();
+
+        // Assert
+        assert!(profile.user_prefs.contains_key("custom.pref"));
+    }
+
+    #[test]
+    fn test_default_profile_flag() {
+        // Arrange
+        let mut mgr = WaterfoxProfileManager::new();
+        let mut profile = WaterfoxProfile::new("default", "Profiles/default", PrivacyMode::Standard).unwrap();
+        profile.is_default = true;
+        mgr.add_profile(profile).unwrap();
+
+        // Act
+        let ini = mgr.render_profiles_ini();
+
+        // Assert
+        assert!(ini.contains("Default=1"));
+    }
+
+    #[test]
+    fn test_pref_value_js_literal() {
+        // Arrange / Act / Assert
+        assert_eq!(PrefValue::Bool(true).to_js_literal(), "true");
+        assert_eq!(PrefValue::Int(42).to_js_literal(), "42");
+        assert_eq!(PrefValue::Str("hello".to_string()).to_js_literal(), "\"hello\"");
+    }
 }
