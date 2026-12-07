@@ -85,9 +85,9 @@ fn main() {
             "list" => {
                 for p in mgr.profiles() {
                     println!(
-                        "{} [{}] {}",
+                        "{} [{:?}] {}",
                         if p.is_default { "*" } else { " " },
-                        format!("{:?}", p.privacy_mode),
+                        p.privacy_mode,
                         p.name
                     );
                 }
