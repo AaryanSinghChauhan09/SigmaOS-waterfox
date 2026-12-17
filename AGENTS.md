@@ -16,3 +16,7 @@ Waterfox hardened profile manager in Rust.
 
 ## Testing
 Run: cargo test
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-waterfox-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
