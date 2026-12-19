@@ -1,6 +1,6 @@
 ---
 name: sigmaos-waterfox-maintenance
-description: Maintain SigmaOS-waterfox (system): Waterfox hardened profile manager in Rust
+description: "Maintain SigmaOS-waterfox (system): Waterfox hardened profile manager in Rust"
 ---
 
 # SigmaOS-waterfox Maintenance & Parity Skill
