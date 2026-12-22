@@ -6,7 +6,7 @@ Waterfox hardened profile manager in Rust
 
 SigmaOS-waterfox is a SigmaOS component. **Language:** rust · **Category:** browser
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-waterfox`
 
 **Depends on:** (none)
 
