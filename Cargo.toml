@@ -3,7 +3,7 @@ name = "sigmaos-waterfox"
 version = "0.1.0"
 edition = "2021"
 authors = ["SigmaOS Project"]
-description = "Waterfox profile manager in Rust"
+description = "Waterfox hardened profile manager in Rust"
 license = "GPL-3.0-or-later"
 readme = "README.md"
 
